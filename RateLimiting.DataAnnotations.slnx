@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/解决方案项/">
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="RateLimiting.DataAnnotations.Tests/RateLimiting.DataAnnotations.Tests.csproj" />
+  <Project Path="RateLimiting.DataAnnotations/RateLimiting.DataAnnotations.csproj" />
+  <Project Path="Sample/Sample.csproj" />
+</Solution>

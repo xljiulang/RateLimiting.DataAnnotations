@@ -39,6 +39,19 @@ public static void Main(string[] args)
 }
 ```
 
+#### UnitNullHandling
+
+`UnitNullHandling` 的默认值为 `UnitNullHandling.DisableRateLimiter`。当限流单元的值解析为 `null` 时，当前请求不会进入该限流器。
+
+如需在单元值为 `null` 时仍参与限流，可以显式设置为 `UnitNullHandling.TreatAsEmptyUnit`，让这些请求共用空字符串单元：
+
+```csharp
+[RateLimiterUnit.FromForm(
+    unitName: "id",
+    UnitNullHandling = UnitNullHandling.TreatAsEmptyUnit)]
+[RateLimiter.FixedWindow(permitLimit: 8, windowSeconds: 60)]
+```
+
 #### 为Action指定特性
 ```c#
 [ApiController]

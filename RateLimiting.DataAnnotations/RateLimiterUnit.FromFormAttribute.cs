@@ -25,10 +25,12 @@ namespace RateLimiting.DataAnnotations
             }
 
             /// <inheritdoc></inheritdoc>/>
-            public override ValueTask<string?> GetUnitAsync(HttpContext context)
+            public override async ValueTask<string?> GetUnitAsync(HttpContext context)
             {
-                var unit = context.Request.Form.TryGetValue(UnitName, out var unitValue) ? (string?)unitValue : null;
-                return ValueTask.FromResult(unit);
+                var form = await context.Request.ReadFormAsync(context.RequestAborted);
+                return form.TryGetValue(UnitName, out var unitValue) && unitValue.Count > 0
+                    ? unitValue[0]
+                    : null;
             }
         }
     }
