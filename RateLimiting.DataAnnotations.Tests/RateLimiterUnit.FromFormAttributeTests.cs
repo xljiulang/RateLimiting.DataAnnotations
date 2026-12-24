@@ -57,6 +57,20 @@ public class RateLimiterUnitFromFormAttributeTests
         Assert.Null(unit);
     }
 
+    [Fact]
+    public async Task GetUnitAsync_ReturnsNullWhenFormFieldHasNoValues()
+    {
+        var context = CreateContext(new FormCollection(new Dictionary<string, StringValues>
+        {
+            ["unit"] = StringValues.Empty
+        }));
+        var attribute = new RateLimiterUnit.FromFormAttribute("unit");
+
+        var unit = await attribute.GetUnitAsync(context);
+
+        Assert.Null(unit);
+    }
+
     private static DefaultHttpContext CreateContext(IFormCollection form)
     {
         var context = new DefaultHttpContext();
