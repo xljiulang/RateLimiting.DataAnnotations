@@ -27,7 +27,9 @@ namespace RateLimiting.DataAnnotations
             /// <inheritdoc></inheritdoc>/>
             public override ValueTask<string?> GetUnitAsync(HttpContext context)
             {
-                var unit = context.Request.Headers.TryGetValue(UnitName, out var unitValue) ? (string?)unitValue : null;
+                var unit = context.Request.Headers.TryGetValue(UnitName, out var unitValue)
+                    ? RateLimiterUnit.GetFirstValue(unitValue)
+                    : null;
                 return ValueTask.FromResult(unit);
             }
         }

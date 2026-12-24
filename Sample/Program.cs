@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication;
 using RateLimiting.DataAnnotations.Features;
 
 namespace Sample
@@ -9,6 +10,12 @@ namespace Sample
             var builder = WebApplication.CreateBuilder(args);
 
             builder.Services.AddControllers();
+            builder.Services.AddAuthorization();
+            builder.Services
+                .AddAuthentication(SampleAuthenticationHandler.SchemeName)
+                .AddScheme<AuthenticationSchemeOptions, SampleAuthenticationHandler>(
+                    SampleAuthenticationHandler.SchemeName,
+                    options => { });
             builder.Services.AddRateLimiterDataAnnotations((context, cancellationToken) =>
             {
                 var unit = context.HttpContext.Features.Get<IRateLimiterUnitFeature>()?.Unit;
@@ -21,8 +28,8 @@ namespace Sample
 
             app.UseRouting();
 
-            // app.UseAuthentication();
-            // app.UseAuthorization();
+            app.UseAuthentication();
+            app.UseAuthorization();
 
             app.UseRateLimiterDataAnnotations();
             app.UseRateLimiter();

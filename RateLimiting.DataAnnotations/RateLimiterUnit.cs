@@ -20,5 +20,10 @@ namespace RateLimiting.DataAnnotations
 
         /// <inheritdoc></inheritdoc>/>
         public abstract ValueTask<string?> GetUnitAsync(HttpContext context);
+
+        internal static string? GetFirstValue(Microsoft.Extensions.Primitives.StringValues values)
+        {
+            return values.Count > 0 ? values[0] : null;
+        }
     }
 }

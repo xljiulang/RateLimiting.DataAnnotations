@@ -52,6 +52,14 @@ public static void Main(string[] args)
 [RateLimiter.FixedWindow(permitLimit: 8, windowSeconds: 60)]
 ```
 
+#### 单位读取和补充规则
+
+- Header、Query 和 Form 字段包含多个值时，统一使用第一个值；字段不存在或没有任何值时返回 `null`。
+- Fixed Window、Sliding Window 和 Token Bucket 始终自动补充许可或令牌。
+- `RateLimiterUnit.FromBody` 保留完整的 JsonPath 匹配语义，并遵循当前 endpoint 的 `AllowTrailingCommas`、`ReadCommentHandling` 和 `MaxDepth` JSON 解析配置。
+- `RateLimiterUnit.FromUser` 需要将 `UseAuthentication()` 配置在 `UseRateLimiterDataAnnotations()` 之前，并确保当前请求已经建立用户身份。
+- 样例通过 `X-User` 请求头建立示例用户身份；`FromUser` 接口缺少该请求头时返回 401。
+
 #### 为Action指定特性
 ```c#
 [ApiController]

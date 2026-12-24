@@ -12,7 +12,6 @@ public class RateLimiterAttributeTests
         var key = CreateKey();
         var attribute = new FixedWindowProbe(7, 12)
         {
-            AutoReplenishment = false,
             QueueLimit = 3,
             QueueProcessingOrder = QueueProcessingOrder.NewestFirst
         };
@@ -24,7 +23,7 @@ public class RateLimiterAttributeTests
         Assert.NotNull(partition.Factory);
         Assert.Equal(7, options.PermitLimit);
         Assert.Equal(TimeSpan.FromSeconds(12), options.Window);
-        Assert.False(options.AutoReplenishment);
+        Assert.True(options.AutoReplenishment);
         Assert.Equal(3, options.QueueLimit);
         Assert.Equal(QueueProcessingOrder.NewestFirst, options.QueueProcessingOrder);
     }
@@ -35,7 +34,6 @@ public class RateLimiterAttributeTests
         var key = CreateKey();
         var attribute = new SlidingWindowProbe(9, 30, 6)
         {
-            AutoReplenishment = false,
             QueueLimit = 4,
             QueueProcessingOrder = QueueProcessingOrder.NewestFirst
         };
@@ -48,7 +46,7 @@ public class RateLimiterAttributeTests
         Assert.Equal(9, options.PermitLimit);
         Assert.Equal(TimeSpan.FromSeconds(30), options.Window);
         Assert.Equal(6, options.SegmentsPerWindow);
-        Assert.False(options.AutoReplenishment);
+        Assert.True(options.AutoReplenishment);
         Assert.Equal(4, options.QueueLimit);
         Assert.Equal(QueueProcessingOrder.NewestFirst, options.QueueProcessingOrder);
     }
@@ -62,7 +60,6 @@ public class RateLimiterAttributeTests
             TokenLimit = 10,
             TokensPerPeriod = 3,
             ReplenishmentPeriodSeconds = 15,
-            AutoReplenishment = false,
             QueueLimit = 5,
             QueueProcessingOrder = QueueProcessingOrder.NewestFirst
         };
@@ -75,7 +72,7 @@ public class RateLimiterAttributeTests
         Assert.Equal(10, options.TokenLimit);
         Assert.Equal(3, options.TokensPerPeriod);
         Assert.Equal(TimeSpan.FromSeconds(15), options.ReplenishmentPeriod);
-        Assert.False(options.AutoReplenishment);
+        Assert.True(options.AutoReplenishment);
         Assert.Equal(5, options.QueueLimit);
         Assert.Equal(QueueProcessingOrder.NewestFirst, options.QueueProcessingOrder);
     }

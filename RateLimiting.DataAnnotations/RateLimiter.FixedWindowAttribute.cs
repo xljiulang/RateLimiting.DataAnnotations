@@ -21,11 +21,6 @@ namespace RateLimiting.DataAnnotations
             public int WindowSeconds { get; }
 
             /// <summary>
-            /// 获取或设置一个值，该值指示是否自动补充令牌。
-            /// </summary>
-            public bool AutoReplenishment { get; set; } = true;
-
-            /// <summary>
             /// 获取或设置队列处理顺序。
             /// </summary>
             public QueueProcessingOrder QueueProcessingOrder { get; set; } = QueueProcessingOrder.OldestFirst;
@@ -42,6 +37,12 @@ namespace RateLimiting.DataAnnotations
             /// <param name="windowSeconds">窗口的持续时间（以秒为单位）。</param>
             public FixedWindowAttribute(int permitLimit, int windowSeconds)
             {
+                RateLimiter.ValidatePositive(
+                    permitLimit,
+                    nameof(permitLimit));
+                RateLimiter.ValidatePositive(
+                    windowSeconds,
+                    nameof(windowSeconds));
                 PermitLimit = permitLimit;
                 WindowSeconds = windowSeconds;
             }
@@ -60,9 +61,10 @@ namespace RateLimiting.DataAnnotations
             /// <returns>固定窗口限流器的选项。</returns>
             protected virtual FixedWindowRateLimiterOptions GetLimiterOptions(UnitPartitionKey key)
             {
+                RateLimiter.ValidateOptions(this);
                 return new FixedWindowRateLimiterOptions
                 {
-                    AutoReplenishment = this.AutoReplenishment,
+                    AutoReplenishment = true,
                     PermitLimit = this.PermitLimit,
                     QueueLimit = this.QueueLimit,
                     QueueProcessingOrder = this.QueueProcessingOrder,

@@ -21,11 +21,6 @@ namespace RateLimiting.DataAnnotations
             public int TokensPerPeriod { get; set; }
 
             /// <summary>
-            /// 获取或设置是否自动补充令牌。
-            /// </summary>
-            public bool AutoReplenishment { get; set; } = true;
-
-            /// <summary>
             /// 获取或设置令牌桶的令牌上限。
             /// </summary>
             public int TokenLimit { get; set; }
@@ -54,9 +49,10 @@ namespace RateLimiting.DataAnnotations
             /// <returns>返回 <see cref="TokenBucketRateLimiterOptions"/> 对象。</returns>
             protected virtual TokenBucketRateLimiterOptions GetLimiterOptions(UnitPartitionKey key)
             {
+                RateLimiter.ValidateOptions(this);
                 return new TokenBucketRateLimiterOptions
                 {
-                    AutoReplenishment = this.AutoReplenishment,
+                    AutoReplenishment = true,
                     QueueLimit = this.QueueLimit,
                     QueueProcessingOrder = this.QueueProcessingOrder,
                     ReplenishmentPeriod = TimeSpan.FromSeconds(this.ReplenishmentPeriodSeconds),

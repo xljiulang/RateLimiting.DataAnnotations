@@ -28,8 +28,8 @@ namespace RateLimiting.DataAnnotations
             public override async ValueTask<string?> GetUnitAsync(HttpContext context)
             {
                 var form = await context.Request.ReadFormAsync(context.RequestAborted);
-                return form.TryGetValue(UnitName, out var unitValue) && unitValue.Count > 0
-                    ? unitValue[0]
+                return form.TryGetValue(UnitName, out var unitValue)
+                    ? RateLimiterUnit.GetFirstValue(unitValue)
                     : null;
             }
         }

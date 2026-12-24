@@ -30,6 +30,9 @@ namespace RateLimiting.DataAnnotations
             /// <param name="permitLimit">并发数限制。</param>
             public ConcurrencyAttribute(int permitLimit)
             {
+                RateLimiter.ValidatePositive(
+                    permitLimit,
+                    nameof(permitLimit));
                 PermitLimit = permitLimit;
             }
 
@@ -46,6 +49,7 @@ namespace RateLimiting.DataAnnotations
             /// <returns>指定单元的并发限制器选项。</returns>
             protected virtual ConcurrencyLimiterOptions GetLimiterOptions(UnitPartitionKey key)
             {
+                RateLimiter.ValidateOptions(this);
                 return new ConcurrencyLimiterOptions
                 {
                     PermitLimit = PermitLimit,

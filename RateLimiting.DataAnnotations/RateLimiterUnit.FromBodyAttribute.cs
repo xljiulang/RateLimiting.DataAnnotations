@@ -1,11 +1,16 @@
 ﻿using Json.Path;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Controllers;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using System;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
+using HttpJsonOptions = Microsoft.AspNetCore.Http.Json.JsonOptions;
+using MvcJsonOptions = Microsoft.AspNetCore.Mvc.JsonOptions;
 
 namespace RateLimiting.DataAnnotations
 {
@@ -41,16 +46,20 @@ namespace RateLimiting.DataAnnotations
             {
                 context.Request.EnableBuffering();
                 var position = context.Request.Body.Position;
+                var documentOptions = GetJsonDocumentOptions(context);
 
                 try
                 {
-                    return await this.ReadUnitFromJsonAsync(context.Request.Body, context.RequestAborted);
+                    return await this.ReadUnitFromJsonAsync(
+                        context.Request.Body,
+                        documentOptions,
+                        context.RequestAborted);
                 }
                 catch (OperationCanceledException)
                 {
                     throw;
                 }
-                catch (Exception)
+                catch (JsonException)
                 {
                     return null;
                 }
@@ -60,10 +69,16 @@ namespace RateLimiting.DataAnnotations
                 }
             }
 
-
-            private async ValueTask<string?> ReadUnitFromJsonAsync(Stream stream, CancellationToken cancellationToken)
+            private async ValueTask<string?> ReadUnitFromJsonAsync(
+                Stream stream,
+                JsonDocumentOptions documentOptions,
+                CancellationToken cancellationToken)
             {
-                var jsonNode = await JsonNode.ParseAsync(stream, default, default, cancellationToken);
+                var jsonNode = await JsonNode.ParseAsync(
+                    stream,
+                    default,
+                    documentOptions,
+                    cancellationToken);
                 var pathResult = this.UnitName.Evaluate(jsonNode);
 
                 if (pathResult.Matches.TryGetSingleValue(out var unitNode) &&
@@ -87,6 +102,34 @@ namespace RateLimiting.DataAnnotations
                 }
 
                 return null;
+            }
+
+            private static JsonDocumentOptions GetJsonDocumentOptions(HttpContext context)
+            {
+                var endpoint = context.GetEndpoint();
+                var serializerOptions = endpoint?.Metadata.GetMetadata<JsonSerializerOptions>();
+                if (serializerOptions == null)
+                {
+                    var services = context.RequestServices;
+                    if (services == null)
+                    {
+                        return default;
+                    }
+
+                    serializerOptions =
+                        endpoint?.Metadata.GetMetadata<ControllerActionDescriptor>() != null
+                            ? services.GetService<IOptions<MvcJsonOptions>>()?.Value.JsonSerializerOptions
+                            : services.GetService<IOptions<HttpJsonOptions>>()?.Value.SerializerOptions;
+                }
+
+                return serializerOptions == null
+                    ? default
+                    : new JsonDocumentOptions
+                    {
+                        AllowTrailingCommas = serializerOptions.AllowTrailingCommas,
+                        CommentHandling = serializerOptions.ReadCommentHandling,
+                        MaxDepth = serializerOptions.MaxDepth
+                    };
             }
         }
     }

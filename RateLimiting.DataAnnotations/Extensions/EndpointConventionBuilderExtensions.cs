@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.RateLimiting;
+using RateLimiting.DataAnnotations;
 using RateLimiting.DataAnnotations.Metadatas;
 using System;
 using System.Linq;
@@ -19,16 +20,18 @@ namespace Microsoft.AspNetCore.Builder
         {
             builder.Add(endpoint =>
             {
-                var policyMetadataCount = endpoint.Metadata.OfType<IRateLimiterMetadata>().Count();
-                if (policyMetadataCount == 0)
+                var limiterMetadata = endpoint.Metadata.OfType<IRateLimiterMetadata>().ToArray();
+                if (limiterMetadata.Length == 0)
                 {
                     return;
                 }
 
-                if (policyMetadataCount > 1)
+                if (limiterMetadata.Length > 1)
                 {
                     throw new InvalidOperationException("Only one rate limiter policy can be applied to an endpoint.");
                 }
+
+                RateLimiter.ValidateOptions(limiterMetadata[0]);
 
                 var rateLimitingAttribute = endpoint.Metadata.OfType<EnableRateLimitingAttribute>().FirstOrDefault();
                 if (rateLimitingAttribute != null)

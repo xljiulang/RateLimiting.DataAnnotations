@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using RateLimiting.DataAnnotations;
 using System.Security.Claims;
 
@@ -25,6 +26,7 @@ namespace Sample.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize]
         [RateLimiterUnit.FromUser(unitName: ClaimTypes.NameIdentifier)]
         [RateLimiter.SlidingWindow(permitLimit: 10, windowSeconds: 60, segmentsPerWindow: 10)]
         public bool Delete(string id)

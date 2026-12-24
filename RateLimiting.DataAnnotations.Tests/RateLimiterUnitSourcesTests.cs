@@ -26,6 +26,16 @@ public class RateLimiterUnitSourcesTests
     }
 
     [Fact]
+    public async Task FromHeader_ReturnsFirstValueWhenHeaderHasMultipleValues()
+    {
+        var context = new DefaultHttpContext();
+        context.Request.Headers["unit"] = new[] { "42", "43" };
+        var attribute = new RateLimiterUnit.FromHeaderAttribute("unit");
+
+        Assert.Equal("42", await attribute.GetUnitAsync(context));
+    }
+
+    [Fact]
     public async Task FromQuery_ReturnsQueryValue()
     {
         var context = new DefaultHttpContext();
@@ -41,6 +51,16 @@ public class RateLimiterUnitSourcesTests
         var attribute = new RateLimiterUnit.FromQueryAttribute("unit");
 
         Assert.Null(await attribute.GetUnitAsync(new DefaultHttpContext()));
+    }
+
+    [Fact]
+    public async Task FromQuery_ReturnsFirstValueWhenQueryHasMultipleValues()
+    {
+        var context = new DefaultHttpContext();
+        context.Request.QueryString = new QueryString("?unit=42&unit=43");
+        var attribute = new RateLimiterUnit.FromQueryAttribute("unit");
+
+        Assert.Equal("42", await attribute.GetUnitAsync(context));
     }
 
     [Fact]

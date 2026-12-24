@@ -26,11 +26,6 @@ namespace RateLimiting.DataAnnotations
             public int SegmentsPerWindow { get; }
 
             /// <summary>
-            /// 获取或设置一个值，该值指示限流器是否应自动补充许可。
-            /// </summary>
-            public bool AutoReplenishment { get; set; } = true;
-
-            /// <summary>
             /// 获取或设置滑动窗口限流器的队列处理顺序。
             /// </summary>
             public QueueProcessingOrder QueueProcessingOrder { get; set; } = QueueProcessingOrder.OldestFirst;
@@ -48,6 +43,15 @@ namespace RateLimiting.DataAnnotations
             /// <param name="segmentsPerWindow">滑动窗口限流器的每个窗口的段数。</param>
             public SlidingWindowAttribute(int permitLimit, int windowSeconds, int segmentsPerWindow)
             {
+                RateLimiter.ValidatePositive(
+                    permitLimit,
+                    nameof(permitLimit));
+                RateLimiter.ValidatePositive(
+                    windowSeconds,
+                    nameof(windowSeconds));
+                RateLimiter.ValidatePositive(
+                    segmentsPerWindow,
+                    nameof(segmentsPerWindow));
                 PermitLimit = permitLimit;
                 WindowSeconds = windowSeconds;
                 SegmentsPerWindow = segmentsPerWindow;
@@ -67,12 +71,13 @@ namespace RateLimiting.DataAnnotations
             /// <inheritdoc></inheritdoc>/>
             protected virtual SlidingWindowRateLimiterOptions GetLimiterOptions(UnitPartitionKey key)
             {
+                RateLimiter.ValidateOptions(this);
                 return new SlidingWindowRateLimiterOptions
                 {
                     PermitLimit = PermitLimit,
                     Window = TimeSpan.FromSeconds(WindowSeconds),
                     SegmentsPerWindow = SegmentsPerWindow,
-                    AutoReplenishment = AutoReplenishment,
+                    AutoReplenishment = true,
                     QueueLimit = QueueLimit,
                     QueueProcessingOrder = QueueProcessingOrder
                 };
